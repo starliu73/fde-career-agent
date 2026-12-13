@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FDE 就业智能体 · Forward Deployed Engineer Career Agent</title>
+<style>
+:root{
+  --bg:#080B12; --bg2:#0D111B; --card:#121826; --card2:#161E2E;
+  --line:#222D42; --line2:#2C3A54;
+  --txt:#EEF3FA; --txt2:#9AA9BF; --txt3:#63738D;
+  --cy:#00D4FF; --cy-dim:rgba(0,212,255,.12); --cy-line:rgba(0,212,255,.32);
+  --green:#3DDC97; --amber:#FFBE55; --red:#FF7A7A; --violet:#A78BFA;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+a{color:var(--cy);text-decoration:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#2A3852;border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:252px;flex:0 0 252px;background:var(--bg2);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:22px 14px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 20px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#00D4FF,#0077A8);display:grid;place-items:center;color:#04121A;font-weight:800;font-size:17px;box-shadow:0 0 22px rgba(0,212,255,.28)}
+.brand-t{font-size:14.5px;font-weight:700;letter-spacing:.3px}
+.brand-s{font-size:10.5px;color:var(--txt3);letter-spacing:.9px;text-transform:uppercase;margin-top:2px}
+.nav-label{font-size:10.5px;color:var(--txt3);letter-spacing:1.4px;padding:0 12px;margin:6px 0 10px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:10px;color:var(--txt2);font-size:13.5px;text-align:left;transition:.18s;border:1px solid transparent}
+.nav-item:hover{background:#182136;color:var(--txt)}
+.nav-item.on{background:var(--cy-dim);color:var(--cy);border-color:var(--cy-line);font-weight:600}
+.nav-item i{width:18px;height:18px;display:grid;place-items:center;font-style:normal;font-size:15px;opacity:.9}
+.nav-item .kbd{margin-left:auto;font-size:10px;color:var(--txt3);border:1px solid var(--line2);padding:1px 5px;border-radius:4px}
+.side-spacer{flex:1}
+.side-note{background:#111A29;border:1px solid var(--line);border-radius:11px;padding:12px;font-size:11.5px;color:var(--txt3);line-height:1.7}
+.side-note b{color:var(--cy);font-weight:600}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 8px var(--green)}
+
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{height:64px;flex:0 0 64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:rgba(13,17,27,.72)}
+.topbar h1{font-size:16px;font-weight:650;letter-spacing:.2px}
+.topbar .sub{font-size:11.5px;color:var(--txt3);margin-top:1px}
+.badges{display:flex;gap:8px;align-items:center}
+.badge{font-size:11px;color:var(--txt2);border:1px solid var(--line2);border-radius:20px;padding:5px 11px;background:#111827}
+.badge.cy{color:var(--cy);border-color:var(--cy-line);background:var(--cy-dim)}
+.content{flex:1;overflow-y:auto;padding:24px 28px 44px}
+.view{display:none;animation:fade .28s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px}
+.card-h h2{font-size:15px;font-weight:650}
+.card-h .hint{font-size:11.5px;color:var(--txt3)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tag{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:5px;background:var(--cy-dim);color:var(--cy);border:1px solid var(--cy-line);margin-right:6px}
+.tag.g{background:rgba(61,220,151,.1);color:var(--green);border-color:rgba(61,220,151,.3)}
+.tag.a{background:rgba(255,190,85,.1);color:var(--amber);border-color:rgba(255,190,85,.3)}
+.tag.r{background:rgba(255,122,122,.1);color:var(--red);border-color:rgba(255,122,122,.3)}
+.tag.v{background:rgba(167,139,250,.1);color:var(--violet);border-color:rgba(167,139,250,.3)}
+.btn{border:1px solid var(--line2);background:#182136;color:var(--txt);padding:9px 15px;border-radius:9px;font-size:12.5px;transition:.18s}
+.btn:hover{border-color:var(--cy-line);color:var(--cy)}
+.btn.primary{background:var(--cy);color:#04121A;font-weight:700;border-color:var(--cy)}
+.btn.primary:hover{background:#4AE3FF;color:#04121A}
+.btn.sm{padding:6px 11px;font-size:11.5px}
+.muted{color:var(--txt3);font-size:11.5px}
+.hl{color:var(--cy);font-weight:600}
+.sep{height:1px;background:var(--line);margin:18px 0}
+
+/* chat */
+.chat-wrap{display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:16px;height:calc(100vh - 64px - 68px);min-height:520px}
+.chat-panel{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.chat-scroll{flex:1;overflow-y:auto;padding:22px}
+.msg{display:flex;gap:11px;margin-bottom:20px;animation:fade .3s ease}
+.msg .av{width:30px;height:30px;flex:0 0 30px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:800}
+.msg.agent .av{background:var(--cy-dim);color:var(--cy);border:1px solid var(--cy-line)}
+.msg.user .av{background:#222D42;color:var(--txt2)}
+.msg .bubble{max-width:min(760px,88%);padding:13px 16px;border-radius:12px;font-size:13.3px;line-height:1.75}
+.msg.agent .bubble{background:var(--card2);border:1px solid var(--line2);border-top-left-radius:3px}
+.msg.user{flex-direction:row-reverse}
+.msg.user .bubble{background:rgba(0,212,255,.09);border:1px solid var(--cy-line);border-top-right-radius:3px}
+.bubble h4{font-size:13.5px;color:var(--cy);margin:0 0 8px;font-weight:700}
+.bubble p{margin:0 0 9px}
+.bubble p:last-child{margin-bottom:0}
+.bubble ul,.bubble ol{margin:6px 0 10px;padding-left:19px}
+.bubble li{margin:4px 0}
+.bubble strong{color:var(--txt);font-weight:650}
+.bubble table{width:100%;border-collapse:collapse;margin:9px 0;font-size:12px}
+.bubble th,.bubble td{border:1px solid var(--line2);padding:6px 9px;text-align:left}
+.bubble th{background:#1B2438;color:var(--cy);font-weight:600}
+.bubble .quote{border-left:2px solid var(--cy);padding-left:11px;color:var(--txt2);margin:9px 0;font-size:12.5px}
+.follows{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line2)}
+.chip{font-size:11.5px;color:var(--cy);border:1px solid var(--cy-line);background:rgba(0,212,255,.05);padding:5px 10px;border-radius:16px;transition:.18s}
+.chip:hover{background:var(--cy);color:#04121A}
+.chip.ghost{color:var(--txt2);border-color:var(--line2);background:transparent}
+.chip.ghost:hover{border-color:var(--cy-line);color:var(--cy);background:transparent}
+.typing{color:var(--txt3);font-size:12px;letter-spacing:2px}
+.chat-input{border-top:1px solid var(--line);padding:13px 16px;background:#0F1522}
+.quick-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px}
+.input-row{display:flex;gap:10px}
+.input-row input{flex:1;background:#0A0F19;border:1px solid var(--line2);border-radius:9px;padding:11px 14px;font-size:13px;outline:none}
+.input-row input:focus{border-color:var(--cy-line);box-shadow:0 0 0 3px rgba(0,212,255,.07)}
+.input-row input::placeholder{color:var(--txt3)}
+.side-stack{display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.stat-row:last-child{border-bottom:none}
+.stat-row span:first-child{color:var(--txt2)}
+.stat-row b{color:var(--cy);font-weight:650}
+
+/* assess */
+.assess-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px}
+.dim{padding:14px 0;border-bottom:1px solid var(--line)}
+.dim:last-child{border-bottom:none}
+.dim-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:3px}
+.dim-top .n{font-size:13.5px;font-weight:600}
+.dim-top .v{font-size:12px;color:var(--cy);font-weight:700}
+.dim-desc{font-size:11.5px;color:var(--txt3);margin-bottom:10px}
+input[type=range]{-webkit-appearance:none;width:100%;height:5px;border-radius:5px;background:#26334B;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--cy);border:3px solid #0B1220;box-shadow:0 0 0 1px var(--cy),0 0 10px rgba(0,212,255,.5);cursor:pointer}
+.radar-box{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.radar{width:100%;max-width:330px}
+.score-big{font-size:40px;font-weight:800;color:var(--cy);line-height:1;letter-spacing:-1px}
+.score-big small{font-size:14px;color:var(--txt3);font-weight:500;letter-spacing:0}
+.gap-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.gap-item:last-child{border:none}
+.gap-bar{flex:1;height:5px;background:#26334B;border-radius:5px;overflow:hidden}
+.gap-bar i{display:block;height:100%;background:linear-gradient(90deg,#FF7A7A,#FFBE55);border-radius:5px}
+
+/* match */
+.track-card{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:16px;transition:.2s;cursor:pointer}
+.track-card:hover{border-color:var(--line2)}
+.track-card.sel{border-color:var(--cy-line);background:linear-gradient(160deg,rgba(0,212,255,.07),var(--card2));box-shadow:0 0 0 1px rgba(0,212,255,.1)}
+.track-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.track-top .t{font-size:13.5px;font-weight:650}
+.track-top .p{font-size:19px;font-weight:800;color:var(--cy)}
+.track-desc{font-size:11.5px;color:var(--txt2);line-height:1.65;margin-bottom:11px;min-height:38px}
+.mini-bar{height:5px;background:#26334B;border-radius:5px;overflow:hidden;margin-bottom:12px}
+.mini-bar i{display:block;height:100%;background:linear-gradient(90deg,#0077A8,var(--cy));border-radius:5px;transition:width .5s ease}
+.kv{font-size:11.5px;color:var(--txt2);margin:4px 0}
+.kv b{color:var(--txt);font-weight:600}
+
+/* roadmap */
+.phase{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px;background:var(--card)}
+.phase-l{background:#101A29;border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;justify-content:center}
+.phase-l .w{font-size:17px;font-weight:800;color:var(--cy)}
+.phase-l .s{font-size:11px;color:var(--txt3);margin-top:3px}
+.phase-r{padding:14px 18px}
+.task{display:flex;align-items:flex-start;gap:10px;padding:7px 0;font-size:12.8px;color:var(--txt2);border-bottom:1px dashed rgba(34,45,66,.6)}
+.task:last-child{border:none}
+.task input{appearance:none;width:16px;height:16px;flex:0 0 16px;border:1px solid var(--line2);border-radius:4px;margin-top:3px;cursor:pointer;position:relative}
+.task input:checked{background:var(--cy);border-color:var(--cy)}
+.task input:checked:after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:solid #04121A;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.task input:checked + label{text-decoration:line-through;color:var(--txt3)}
+.task label{cursor:pointer;line-height:1.6}
+.progress-wrap{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.progress{flex:1;height:8px;background:#26334B;border-radius:8px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#0077A8,var(--cy));transition:width .4s}
+
+/* intel */
+table.data{width:100%;border-collapse:collapse;font-size:12.3px}
+table.data th{background:#1A2337;color:var(--cy);font-weight:600;text-align:left;padding:9px 11px;border:1px solid var(--line)}
+table.data td{padding:9px 11px;border:1px solid var(--line);color:var(--txt2)}
+table.data tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+table.data td b{color:var(--txt)}
+.kw{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:12px}
+.kw .n{width:118px;flex:0 0 118px;color:var(--txt2)}
+.kw .bar{flex:1;height:6px;background:#26334B;border-radius:6px;overflow:hidden}
+.kw .bar i{display:block;height:100%;background:linear-gradient(90deg,rgba(0,212,255,.4),var(--cy))}
+.kw .c{width:26px;text-align:right;color:var(--cy);font-weight:650}
+.opinion{border-left:2px solid var(--cy);background:#101A29;padding:13px 15px;border-radius:0 9px 9px 0;margin-bottom:11px;font-size:12.8px;color:var(--txt2);line-height:1.75}
+.opinion b{color:var(--cy)}
+.foot{font-size:11px;color:var(--txt3);line-height:1.9;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.foot a{color:var(--txt2);text-decoration:underline;text-decoration-color:var(--line2)}
+.toast{position:fixed;bottom:26px;right:26px;background:#16233A;border:1px solid var(--cy-line);color:var(--cy);padding:11px 18px;border-radius:10px;font-size:12.5px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:99}
+.toast.show{opacity:1;transform:none}
+@media(max-width:1100px){.chat-wrap{grid-template-columns:1fr}.side-stack{display:none}.assess-grid{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){.sidebar{width:64px;flex:0 0 64px;padding:16px 8px}.brand-t,.brand-s,.nav-label,.nav-item span,.nav-item .kbd,.side-note{display:none}.nav-item{justify-content:center;padding:12px 0}.brand{justify-content:center;padding:0 0 16px}.content{padding:16px}.grid2,.grid3{grid-template-columns:1fr}.topbar{padding:0 16px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">F</div>
+      <div><div class="brand-t">FDE 就业智能体</div><div class="brand-s">Career Agent v0.1</div></div>
+    </div>
+    <div class="nav-label">工作区</div>
+    <nav class="nav">
+      <button class="nav-item on" data-view="chat"><i>◈</i><span>智能体对话</span><em class="kbd">1</em></button>
+      <button class="nav-item" data-view="assess"><i>◎</i><span>能力画像自评</span><em class="kbd">2</em></button>
+      <button class="nav-item" data-view="match"><i>◇</i><span>赛道匹配</span><em class="kbd">3</em></button>
+      <button class="nav-item" data-view="roadmap"><i>▤</i><span>90 天路线图</span><em class="kbd">4</em></button>
+      <button class="nav-item" data-view="intel"><i>▦</i><span>市场情报</span><em class="kbd">5</em></button>
+    </nav>
+    <div class="side-spacer"></div>
+    <div class="side-note">
+      <span class="dot"></span><b>本地运行 · 无需 API Key</b><br>
+      规则引擎驱动，数据来自 2026 年公开招聘信息与薪酬报告。所有自评数据仅保存在本机浏览器。
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><h1 id="pageTitle">智能体对话</h1><div class="sub" id="pageSub">问它关于 FDE 求职的任何问题 · 会记住你的能力画像</div></div>
+      <div class="badges">
+        <span class="badge">数据版本 2026-11</span>
+        <span class="badge cy">● Agent Online</span>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ========== CHAT ========== -->
+      <section class="view on" id="view-chat">
+        <div class="chat-wrap">
+          <div class="chat-panel">
+            <div class="chat-scroll" id="chatScroll"></div>
+            <div class="chat-input">
+              <div class="quick-row" id="quickRow"></div>
+              <div class="input-row">
+                <input id="chatInput" placeholder="例如：我有 10 年 SAP 供应链咨询经验，怎么转 FDE？" autocomplete="off">
+                <button class="btn primary" id="sendBtn">发送 →</button>
+              </div>
+            </div>
+          </div>
+          <div class="side-stack">
+            <div class="card">
+              <div class="card-h"><h2>你的画像</h2><span class="hint">实时同步</span></div>
+              <div id="ctxBox"></div>
+              <div class="sep"></div>
+              <button class="btn sm" style="width:100%" onclick="go('assess')">去调整自评 →</button>
+            </div>
+            <div class="card">
+              <div class="card-h"><h2>智能体能力边界</h2></div>
+              <div class="muted" style="line-height:1.85">
+                本地意图引擎，覆盖 <span class="hl">14 个 FDE 求职主题</span>：岗位定义、中美差异、薪资谈判、技能栈、面试、简历、转型路径等。<br><br>
+                不联网、不编造岗位；回答中的数字均取自公开资料并标注口径。接上 LLM 后可升级为自由对话 + 实时岗位检索。
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h"><h2>本轮会话</h2></div>
+              <div class="stat-row"><span>已回答问题</span><b id="statQ">0</b></div>
+              <div class="stat-row"><span>命中主题</span><b id="statT">—</b></div>
+              <div class="stat-row"><span>画像状态</span><b id="statA">未自评</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== ASSESS ========== -->
+      <section class="view" id="view-assess">
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-h">
+            <div><h2>FDE 六维能力画像</h2><div class="hint">按 2026 年真实 JD 归纳的评估维度 · 0–5 分，拖动滑块实时更新匹配与路线图</div></div>
+            <div style="display:flex;gap:8px">
+              <button class="btn sm" id="presetBtn">填入示例：SAP / 咨询背景</button>
+              <button class="btn sm" id="resetBtn">重置</button>
+            </div>
+          </div>
+          <div class="assess-grid">
+            <div class="card" style="background:var(--card2)" id="dimList"></div>
+            <div class="card" style="background:var(--card2)">
+              <div class="radar-box">
+                <svg class="radar" viewBox="0 0 320 300" id="radar"></svg>
+                <div style="text-align:center;margin:4px 0 18px">
+                  <div class="score-big" id="totalScore">0<small> / 100</small></div>
+                  <div class="muted" style="margin-top:6px">FDE 综合就绪度 · <span id="levelTxt">—</span></div>
+                </div>
+              </div>
+              <div class="sep"></div>
+              <div style="font-size:12.5px;font-weight:650;margin-bottom:8px">最该补的三块短板</div>
+              <div id="gapList"></div>
+              <div class="sep"></div>
+              <div class="muted" style="line-height:1.8">
+                基准线（虚线）取自 <span class="hl">政企 / 企业 AI 交付岗</span> 的常见要求；前沿实验室对「LLM 应用」与「全栈工程」要求更高，可在赛道页查看差异。
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== MATCH ========== -->
+      <section class="view" id="view-match">
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-h"><div><h2>五条 FDE 赛道 · 匹配度</h2><div class="hint">基于你的六维画像加权计算 · 点击卡片设为目标赛道，路线图将随之重排</div></div><span class="tag" id="matchBasis">示例画像</span></div>
+          <div class="grid3" id="trackGrid"></div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="card-h"><h2>目标赛道拆解</h2><span class="hint" id="trackNameHint">—</span></div>
+            <div id="trackDetail"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h2>智能体给你的判断</h2><span class="hint">基于画像 + 市场结构</span></div>
+            <div id="adviceBox"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== ROADMAP ========== -->
+      <section class="view" id="view-roadmap">
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-h">
+            <div><h2>90 天 FDE 转型作战表</h2><div class="hint">按你的短板动态生成 · 勾选状态自动保存</div></div>
+            <div style="display:flex;gap:8px">
+              <button class="btn sm" id="exportMd">导出作战方案 .md</button>
+              <button class="btn sm" id="copyMd">复制全文</button>
+            </div>
+          </div>
+          <div class="progress-wrap">
+            <div class="muted" style="white-space:nowrap">完成进度</div>
+            <div class="progress"><i id="progressBar" style="width:0%"></i></div>
+            <div style="font-size:13px;font-weight:700;color:var(--cy);white-space:nowrap" id="progressTxt">0 / 12</div>
+          </div>
+          <div id="phaseList"></div>
+        </div>
+      </section>
+
+      <!-- ========== INTEL ========== -->
+      <section class="view" id="view-intel">
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-h"><div><h2>2026 薪酬分层</h2><div class="hint">美元为美国市场年薪（USD）；人民币为国内月薪（CNY）· 均为公开招聘 / 报告口径</div></div><span class="tag a">口径差异大，勿直接换算</span></div>
+          <div class="grid2">
+            <div>
+              <div style="font-size:12.5px;font-weight:650;margin-bottom:10px">美国市场 · 按公司梯队</div>
+              <table class="data">
+                <tr><th>梯队 / 公司</th><th>薪酬区间</th><th>说明</th></tr>
+                <tr><td><b>前沿实验室</b><br>OpenAI / Anthropic</td><td>Base $185K–$320K<br>TC $350K–$725K+</td><td>股权占 TC 60–70%，Principal 级可超 $1M</td></tr>
+                <tr><td><b>Palantir FDSE</b><br>岗位发源地</td><td>Base $135K–$200K<br>TC 中位 ~$215K</td><td>现金最扎实，公开股票 RSU，流动性折价小</td></tr>
+                <tr><td><b>数据与云厂商</b><br>Databricks / Google Cloud</td><td>$216K–$420K</td><td>常挂 AI Engineer / Customer-Facing Engineer</td></tr>
+                <tr><td><b>全市场中位</b></td><td>Base ~$210K<br>TC ~$238K</td><td>512 个 AI-native 岗位中位 posted pay $200K</td></tr>
+                <tr><td><b>按级别</b></td><td>Entry $144K / Mid $175K<br>Senior $216K / Staff $240K</td><td>级别是最大单一变量</td></tr>
+              </table>
+            </div>
+            <div>
+              <div style="font-size:12.5px;font-weight:650;margin-bottom:10px">国内市场 · 公开招聘抽样</div>
+              <table class="data">
+                <tr><th>方向 / 地点</th><th>月薪</th><th>核心要求</th></tr>
+                <tr><td><b>推理部署 / 调优</b><br>北京</td><td>30–50K</td><td>vLLM/SGLang、量化、TTFT、并发调优、Agent 集成 ERP/CRM/OA</td></tr>
+                <tr><td><b>政企私有化交付</b><br>北京·海淀</td><td>18–30K</td><td>3–5 年、LangChain/LangGraph/MCP、RAG 全链路、Docker/K8s、驻场</td></tr>
+                <tr><td><b>行业 AI 场景落地</b><br>(BDSS / 医疗质量)</td><td>面议</td><td>3 年交付 + 1 年 LLM 落地、评估集、人机协同边界、约 50% 现场</td></tr>
+                <tr><td><b>智能体驻场交付</b><br>嘉兴</td><td>5–20K</td><td>需求拆解、LLM 应用开发、私有化部署、外语、涉外对接</td></tr>
+              </table>
+              <div class="sep"></div>
+              <div style="font-size:12.5px;font-weight:650;margin-bottom:10px">国内 JD 技能热词 <span class="muted">（5 份 JD 抽样出现次数）</span></div>
+              <div id="kwList"></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="card-h"><h2>谁在招 FDE</h2><span class="hint">2026 年公开招聘信息归纳</span></div>
+            <div id="hiringBox"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h2>三个不那么客气的判断</h2></div>
+            <div class="opinion"><b>同一个 title，3 倍价差。</b> 决定薪酬的不是活儿多难，是离模型有多近。Palantir FDSE 与前沿实验室 FDE 的工作内容高度相似，价差几乎全部来自私募股权估值。选赛道本质是选 cap table，不是选技术栈。</div>
+            <div class="opinion"><b>中美 FDE 是两种物种。</b> 美国 FDE 偏「客户现场做产品反哺」，国内主流岗位偏「私有化交付 + 政企集成 + 推理调优」。用美国 FDE Handbook 的叙事去投国内政企岗，会显得不落地；反过来，只讲 Docker/K8s 也进不了实验室。</div>
+            <div class="opinion"><b>这个岗位按证据招人，不按证书。</b> 一条「把客户处理时长降了 31%」的量化结果，比任何大模型认证都管用。简历上写「精通 LangChain」不如写清：什么环境、什么约束、上线了什么、谁在用、出了什么指标。</div>
+            <div class="sep"></div>
+            <div class="muted">需求侧信号：一年内 Anthropic 的 GTM 类岗位占比 17%→31%，OpenAI 18%→28%；同期 FDE 被广泛称为「增长最快的工程头衔」。</div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-h"><h2>数据来源</h2><span class="hint">检索于 2026-11-13 · 仅供求职参考，非报价</span></div>
+          <div class="foot">
+            薪酬：Hire Overseas《FDE Salary 2026》、fde.directory《FDE Salary Guide 2026》、Landed.jobs（512 个 AI-native 在招岗位，2026-10-12 刷新）、Gainam / Perspective AI 1200 人薪酬报告、forwarddeployedhq.com。<br>
+            岗位与技能：智联招聘「FDE 前沿部署工程师（北京·海淀）」、职坐标「前沿部署工程师 30–50K」、浙江省公共就业服务平台「前沿部署工程师（嘉兴）」、中国中小企业服务网「FDE 前沿部署工程师」、CodeFarm《FDE: The Complete Guide》。<br>
+            岗位趋势：Anthropic / OpenAI GTM 岗占比变化引自 Landed.jobs 2026 索引。所有区间均为招聘方披露或第三方聚合口径，实际 offer 随城市、级别、股权归属与谈判浮动。
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   FDE 就业智能体 · 本地规则引擎 v0.1
+   ============================================================ */
+const DIMS = [
+  {name:'全栈工程', desc:'Python/Java/Go、API 集成、前后端把一个东西端到端跑起来', base:3.5},
+  {name:'LLM 应用', desc:'RAG 全链路、Agent 编排、Prompt、评估集与幻觉控制', base:4},
+  {name:'部署运维', desc:'Linux/Docker/K8s、私有化环境、vLLM 推理调优、可观测性', base:3.5},
+  {name:'业务拆解', desc:'现场调研、流程建模、把模糊需求拆成可量化可迭代的方案', base:4},
+  {name:'客户现场', desc:'跨组织沟通、干系人管理、培训赋能、抗模糊与独立担当', base:4.5},
+  {name:'领域纵深', desc:'ERP/SAP/供应链/行业 Know-how，以及几天内学懂新领域的能力', base:3.5}
+];
+const PRESET = [2,2,2,5,5,5]; // SAP / 咨询背景示例
+const TRACKS = [
+  {id:'lab', name:'前沿实验室', org:'OpenAI / Anthropic / Google Cloud', w:[5,5,3,3,4,2],
+   desc:'嵌入战略客户，做范围界定 → 验证 → 交付，并把一线洞察反哺产品。',
+   req:'production LLM 深度（检索、评估、failure modes）、全栈、英文商务沟通、把技术 trade-off 讲给非技术人',
+   pay:'Base $185K–$320K，TC $350K–$725K+', risk:'股权占 60–70%，估值波动；面试极重 ambiguous brief'},
+  {id:'startup', name:'AI 原生创业公司', org:'Sierra / Glean / Harvey / Cohere / 国内大模型公司', w:[4,5,3,3,4,3],
+   desc:'小团队高杠杆，一人扛多个客户从 POC 到上线，节奏最快。',
+   req:'快速原型、Agent 编排、全栈自理、能在没有 PM 的情况下定优先级',
+   pay:'Base $180K–$240K，TC $250K–$400K（国内 25–50K/月）', risk:'早期股权不确定性高；scope 与 on-call 强度大'},
+  {id:'gov', name:'政企私有化交付', org:'国内主流：大模型厂商 / 集成商 / 央国企项目', w:[3,4,5,4,4,3],
+   desc:'客户内网隔离、数据合规、遗留系统对接，把 Demo 推到生产上线。',
+   req:'LangChain/LangGraph/MCP、向量库、Docker/K8s、vLLM/量化、ERP/CRM/OA 集成、驻场与验收文档',
+   pay:'18–50K/月（3–5 年经验）', risk:'差旅与驻场占比高，容易被压成「实施外包」，需主动争方案权'},
+  {id:'si', name:'咨询 / 系统集成', org:'埃森哲 / SAP / 四大 / 大型 SI 的 AI 交付线', w:[3,3,3,5,5,5],
+   desc:'干系人协调、方案与投标、项目管理，把 AI 装进既有业务流程与系统版图。',
+   req:'业务抽象、流程拆解、方案与投标文档、跨组织推进、行业纵深；技术深度要求相对低',
+   pay:'Entry–Mid $160K–$280K（国内视职级差异大）', risk:'title 常不叫 FDE；要防止只做项目管理而丢掉手写代码的证据'},
+  {id:'vertical', name:'垂直行业 AI', org:'医疗 / 金融 / 法律 / 供应链场景方', w:[3,4,3,5,4,5],
+   desc:'在强监管或强流程行业里定义「AI 能做 / 需人确认 / 禁止介入」的三级边界。',
+   req:'领域知识、评估集与错误分析、人机协同闭环、合规留痕、数据口径治理',
+   pay:'$180K–$350K（国内 20–40K/月）', risk:'慢、重合规；但领域壁垒一旦建立，替代成本最高'}
+];
+const TASKS = {
+  0:['用一个 FastAPI + 前端页面，把「数据接入 → 处理 → 展示」端到端跑通并部署到公网','给一个开源项目提 2 个真实 PR（修 bug / 补测试），留下可查的 commit 记录','手写一个客户系统 API 对接层：鉴权、重试、超时、幂等、错误码映射','把个人项目重构为可演示的三层架构，写清 README 与架构决策记录'],
+  1:['搭一条完整 RAG 链路：解析→切片→Embedding→混合检索→Rerank→引用回溯','为 RAG 建 30–50 条评估集，做错误分析（检索错 / 生成错 / 口径错）并写成报告','用 LangGraph 或等价框架实现一个带 HITL 人工确认节点的多步 Agent','做一次「模型失败案例复盘」：幻觉、长上下文、工具调用失败各一例及兜底方案'],
+  2:['用 Docker Compose 在本机起一套「应用 + 向量库 + 模型服务」，写一键部署脚本','在内网/无外网模拟环境完整部署一次，记录环境差异与踩坑清单','用 vLLM 起一个开源模型服务，压测 TTFT / 吞吐 / 并发并给出调优结论','补齐可观测性：链路追踪、Token 用量统计、质量看板、告警阈值'],
+  3:['选一个真实业务流程（订单/工单/对账），画出 AS-IS 流程图并标出 3 个可量化痛点','写一份 2 页的 AI 场景可行性方案：价值假设、指标、边界、数据依赖、验收标准','把「AI 自主 / 人确认 / 禁止 AI 介入」三级边界写成显式规则表','做一页投入产出测算：人力节省 / 错误率 / 上线周期，并标注假设'],
+  4:['找 3 位非技术背景的人，用 5 分钟讲清一个技术 trade-off 并录下来回听','模拟一次 vague brief 面试：把一句模糊客户诉求拆成 30 分钟提问清单','写一份客户培训材料 + 常见问题手册，面向业务与 IT 两种角色各一版','复盘一次真实冲突场景：优先级冲突时如何决策、如何同步干系人'],
+  5:['把过往项目整理成 1 个「领域 → 系统 → 数据 → 指标」的一页地图','选一个陌生行业（医疗/法务/物流），48 小时内产出术语表与 3 条关键约束','把最熟的行业写成 3 个可复用「部署模式」，每个配适用条件与反例','找 1 位该行业从业者做 30 分钟访谈，验证自己的假设并记录被推翻的部分']
+};
+const PHASES = [
+  {w:'第 1–2 周', s:'打地基 · 补最硬的短板'},
+  {w:'第 3–6 周', s:'做作品 · 造可验证证据'},
+  {w:'第 7–10 周', s:'进现场 · 模拟真实约束'},
+  {w:'第 11–12 周', s:'上战场 · 简历与面试'}
+];
+const EXTRA = [
+  '建一个公开作品集仓库：每个项目写清「客户约束 / 我的取舍 / 上线指标」三件事',
+  '把简历改成结果句式：动词 + 对象 + 量化结果 + 环境约束，删掉所有「精通 / 熟悉」',
+  '按目标赛道投 8 家，记录每家 JD 关键词，反向校准作品集排序',
+  '练 3 轮 ambiguous brief 模拟面试，并请人扮演业务方打断提问'
+];
+
+const state = {
+  scores: [3,3,3,3,3,3],
+  assessed: false,
+  track: 'si',
+  done: {},
+  qCount: 0,
+  lastTopic: '—'
+};
+try{
+  const saved = JSON.parse(localStorage.getItem('fde_agent_v1')||'{}');
+  if(Array.isArray(saved.scores) && saved.scores.length===6) state.scores=saved.scores;
+  if(saved.assessed) state.assessed=true;
+  if(saved.track) state.track=saved.track;
+  if(saved.done) state.done=saved.done;
+}catch(e){}
+function save(){try{localStorage.setItem('fde_agent_v1',JSON.stringify(state))}catch(e){}}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+/* ---------- 导航 ---------- */
+const TITLES={chat:['智能体对话','问它关于 FDE 求职的任何问题 · 会记住你的能力画像'],assess:['能力画像自评','六维打分 · 雷达对比 · 短板诊断'],match:['赛道匹配','五条 FDE 路径，哪条离你最近'],roadmap:['90 天路线图','按短板生成的执行清单 · 可勾选 · 可导出'],intel:['市场情报','2026 薪酬、在招公司、JD 技能热词']};
+function go(v){
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='view-'+v));
+  document.getElementById('pageTitle').textContent=TITLES[v][0];
+  document.getElementById('pageSub').textContent=TITLES[v][1];
+  document.querySelector('.content').scrollTop=0;
+  if(v==='match') renderMatch();
+  if(v==='roadmap') renderRoadmap();
+  if(v==='assess') renderAssess();
+  if(v==='chat') document.getElementById('chatInput').focus();
+}
+document.querySelectorAll('.nav-item').forEach(b=>b.onclick=()=>go(b.dataset.view));
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;const k=e.key;if('12345'.includes(k))go(['chat','assess','match','roadmap','intel'][+k-1])});
+
+/* ---------- 计算 ---------- */
+function totalScore(){const s=state.scores.reduce((a,b)=>a+b,0);return Math.round(s/30*100)}
+function level(){const t=totalScore();return t>=80?'可投高级岗':t>=65?'可投中级岗':t>=50?'建议先补 1–2 块':'从作品集起步'}
+function gaps(){
+  return DIMS.map((d,i)=>({i,name:d.name,v:state.scores[i],gap:5-state.scores[i]}))
+    .sort((a,b)=>b.gap-a.gap).slice(0,3);
+}
+function matchPct(t){const s=state.scores;let num=0,den=0;t.w.forEach((w,i)=>{num+=s[i]*w;den+=5*w});return Math.round(num/den*100)}
+function trackById(id){return TRACKS.find(t=>t.id===id)}
+
+/* ---------- 自评页 ---------- */
+function renderAssess(){
+  const box=document.getElementById('dimList');
+  box.innerHTML=DIMS.map((d,i)=>`
+    <div class="dim">
+      <div class="dim-top"><div class="n">${i+1}. ${d.name}</div><div class="v" id="dv${i}">${state.scores[i]} / 5</div></div>
+      <div class="dim-desc">${d.desc}</div>
+      <input type="range" min="0" max="5" step="1" value="${state.scores[i]}" data-i="${i}">
+    </div>`).join('');
+  box.querySelectorAll('input[type=range]').forEach(el=>el.oninput=e=>{
+    const i=+e.target.dataset.i;state.scores[i]=+e.target.value;state.assessed=true;
+    document.getElementById('dv'+i).textContent=state.scores[i]+' / 5';
+    drawRadar();renderGap();renderCtx();save();
+  });
+  drawRadar();renderGap();
+}
+function drawRadar(){
+  const svg=document.getElementById('radar');if(!svg)return;
+  const cx=160,cy=148,R=105,N=6,ang=i=>-Math.PI/2+i*2*Math.PI/N;
+  const pt=(i,r)=>[cx+Math.cos(ang(i))*r,cy+Math.sin(ang(i))*r];
+  let h='';
+  for(let g=1;g<=5;g++){
+    const poly=Array.from({length:N},(_,i)=>pt(i,R*g/5).map(x=>x.toFixed(1)).join(',')).join(' ');
+    h+=`<polygon points="${poly}" fill="${g%2?'rgba(255,255,255,.012)':'none'}" stroke="#26334B" stroke-width="1"/>`;
+  }
+  for(let i=0;i<N;i++){const [x,y]=pt(i,R);h+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#26334B" stroke-width="1"/>`}
+  const basePts=Array.from({length:N},(_,i)=>pt(i,R*DIMS[i].base/5).map(x=>x.toFixed(1)).join(',')).join(' ');
+  h+=`<polygon points="${basePts}" fill="none" stroke="#A78BFA" stroke-width="1.5" stroke-dasharray="5 4" opacity=".8"/>`;
+  const myPts=Array.from({length:N},(_,i)=>pt(i,R*state.scores[i]/5).map(x=>x.toFixed(1)).join(',')).join(' ');
+  h+=`<polygon points="${myPts}" fill="rgba(0,212,255,.18)" stroke="#00D4FF" stroke-width="2"/>`;
+  state.scores.forEach((v,i)=>{const [x,y]=pt(i,R*v/5);h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="#00D4FF"/>`});
+  DIMS.forEach((d,i)=>{
+    const [x,y]=pt(i,R+24);
+    h+=`<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" fill="#9AA9BF" font-size="11" text-anchor="middle">${d.name}</text>`;
+  });
+  h+=`<text x="160" y="292" fill="#63738D" font-size="10.5" text-anchor="middle">— 紫虚线：企业 AI 交付岗常见基准</text>`;
+  svg.innerHTML=h;
+  const t=totalScore();
+  document.getElementById('totalScore').innerHTML=t+'<small> / 100</small>';
+  document.getElementById('levelTxt').textContent=level();
+}
+function renderGap(){
+  document.getElementById('gapList').innerHTML=gaps().map(g=>`
+    <div class="gap-item"><span style="width:76px;flex:0 0 76px">${g.name}</span>
+      <div class="gap-bar"><i style="width:${g.gap/5*100}%"></i></div>
+      <span style="color:${g.gap>=3?'var(--red)':g.gap>=2?'var(--amber)':'var(--green)'};width:44px;text-align:right">差 ${g.gap} 分</span></div>`).join('');
+}
+document.getElementById('presetBtn').onclick=()=>{state.scores=PRESET.slice();state.assessed=true;save();renderAssess();renderCtx();toast('已填入「SAP / 咨询背景」示例画像')};
+document.getElementById('resetBtn').onclick=()=>{state.scores=[3,3,3,3,3,3];state.assessed=false;save();renderAssess();renderCtx();toast('已重置为中性画像')};
+
+/* ---------- 赛道页 ---------- */
+function renderMatch(){
+  const g=document.getElementById('trackGrid');
+  const sorted=TRACKS.slice().sort((a,b)=>matchPct(b)-matchPct(a));
+  g.innerHTML=TRACKS.map(t=>{
+    const p=matchPct(t),sel=state.track===t.id;
+    const missing=t.w.map((w,i)=>({i,w,v:state.scores[i]})).filter(x=>x.w>=4&&x.v<=3).sort((a,b)=>b.w-a.w).slice(0,2);
+    return `<div class="track-card ${sel?'sel':''}" data-id="${t.id}">
+      <div class="track-top"><div class="t">${t.name}${sel?' <span class="tag g" style="margin-left:4px">目标</span>':''}</div><div class="p">${p}%</div></div>
+      <div class="mini-bar"><i style="width:${p}%"></i></div>
+      <div class="track-desc">${t.desc}</div>
+      <div class="kv"><b>代表雇主：</b>${t.org}</div>
+      <div class="kv"><b>薪资口径：</b>${t.pay}</div>
+      <div class="kv"><b>主要缺口：</b>${missing.length?missing.map(m=>DIMS[m.i].name).join('、'):'无明显硬缺口，重心放在作品集证据'}</div>
+      ${p===Math.max(...TRACKS.map(x=>matchPct(x)))?'<div style="margin-top:9px"><span class="tag">当前最高匹配</span></div>':''}
+    </div>`;
+  }).join('');
+  g.querySelectorAll('.track-card').forEach(c=>c.onclick=()=>{state.track=c.dataset.id;save();renderMatch();renderCtx();toast('目标赛道已设为「'+trackById(state.track).name+'」，路线图已重排')});
+  document.getElementById('matchBasis').textContent=state.assessed?'基于你的自评':'中性示例画像（未自评）';
+  const t=trackById(state.track),p=matchPct(t);
+  document.getElementById('trackNameHint').textContent=t.name+' · 匹配 '+p+'%';
+  document.getElementById('trackDetail').innerHTML=`
+    <div style="font-size:12.8px;color:var(--txt2);line-height:1.9">
+      <p><span class="hl">干什么：</span>${t.desc}</p>
+      <p><span class="hl">硬要求：</span>${t.req}</p>
+      <p><span class="hl">薪酬：</span>${t.pay}</p>
+      <p><span class="hl">代价 / 风险：</span>${t.risk}</p>
+    </div>
+    <div class="sep"></div>
+    <div style="font-size:12.5px;font-weight:650;margin-bottom:9px">这个赛道最看重的能力权重</div>
+    ${t.w.map((w,i)=>`<div class="kw"><div class="n">${DIMS[i].name}</div><div class="bar"><i style="width:${w/5*100}%"></i></div><div class="c">${w}</div></div>`).join('')}
+    <div class="muted" style="margin-top:10px">权重为 5 分制，来自该赛道 JD 的能力侧重归纳，非招聘方官方标准。</div>`;
+  renderAdvice();
+}
+function renderAdvice(){
+  const t=trackById(state.track),p=matchPct(t),g=gaps();
+  let verdict,action;
+  if(p>=78){verdict='画像与这个赛道高度对齐，现在缺的不是能力，是<b>能被验证的证据</b>。';action='把过往项目改写成「客户约束 + 我的取舍 + 量化结果」，优先补一个可公开的端到端作品，然后直接投。';}
+  else if(p>=60){verdict='底子够得着，但有 '+g.filter(x=>x.gap>=3).length+' 块硬短板会让简历在初筛被拦。';action='用 90 天把「'+g[0].name+'」补到 3 分以上，同时用现有强项去换一个现场项目机会——边做边补比先学完再投快。';}
+  else{verdict='以当前画像直接投这个赛道，性价比不高。';action='先考虑相邻赛道过渡：'+(state.track==='lab'?'AI 原生创业公司或政企私有化':'咨询 / 系统集成')+'，积累 1 个完整上线闭环后再横向跳。';}
+  const strong=DIMS.map((d,i)=>({name:d.name,v:state.scores[i]})).sort((a,b)=>b.v-a.v).slice(0,2);
+  document.getElementById('adviceBox').innerHTML=`
+    <div class="opinion"><b>结论：</b>${verdict}</div>
+    <div class="opinion"><b>下一步：</b>${action}</div>
+    <div class="opinion"><b>你的杠杆：</b>${strong.map(s=>s.name+'('+s.v+')').join(' 与 ')}。FDE 招的是「能写代码 + 能坐到客户对面」的稀缺组合，别把自己包装成纯后端，也别包装成纯顾问——这两个池子都更卷。</div>
+    <div class="sep"></div>
+    <div class="muted">判断依据：六维自评 ${totalScore()}/100，目标赛道 ${t.name}（匹配 ${p}%），短板 Top3：${g.map(x=>x.name).join('、')}。改自评或换赛道，本判断会实时重算。</div>`;
+}
+
+/* ---------- 路线图 ---------- */
+function buildTasks(){
+  const top=gaps().map(g=>g.i);
+  const t=trackById(state.track);
+  const extraDim=t.w.indexOf(Math.max(...t.w));
+  const dims=[...new Set([...top,extraDim])].slice(0,3);
+  return PHASES.map((p,pi)=>({...p,items:[
+    {d:dims[0],txt:TASKS[dims[0]][pi]},
+    {d:dims[1%dims.length],txt:TASKS[dims[1%dims.length]][pi]},
+    {d:-1,txt:EXTRA[pi]}
+  ]}));
+}
+function renderRoadmap(){
+  const phases=buildTasks(),list=document.getElementById('phaseList');
+  list.innerHTML=phases.map((p,pi)=>`
+    <div class="phase">
+      <div class="phase-l"><div class="w">${p.w}</div><div class="s">${p.s}</div></div>
+      <div class="phase-r">${p.items.map((it,ii)=>{
+        const k=pi+'-'+ii;
+        return `<div class="task"><input type="checkbox" id="tk${k}" data-k="${k}" ${state.done[k]?'checked':''}><label for="tk${k}">${it.d>=0?'<span class="tag ghost">'+DIMS[it.d].name+'</span>':'<span class="tag v">通用</span>'} ${it.txt}</label></div>`;
+      }).join('')}</div>
+    </div>`).join('');
+  list.querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{state.done[c.dataset.k]=c.checked;save();updProgress()});
+  updProgress();
+  document.getElementById('exportMd').onclick=downloadMd;
+  document.getElementById('copyMd').onclick=()=>{copy(buildMd());toast('作战方案已复制到剪贴板')};
+}
+function updProgress(){
+  const n=Object.values(state.done).filter(Boolean).length;
+  document.getElementById('progressBar').style.width=(n/12*100)+'%';
+  document.getElementById('progressTxt').textContent=n+' / 12';
+}
+function buildMd(){
+  const t=trackById(state.track),g=gaps(),phases=buildTasks();
+  const L=[];
+  L.push('# FDE 就业智能体 · 个人作战方案','','> 生成时间：'+new Date().toLocaleString('zh-CN')+'　|　数据版本：2026-11　|　由本地规则引擎生成，薪酬数据仅供求职参考','');
+  L.push('## 一、能力画像','','| 维度 | 自评 | 常见基准 | 差距 |','|---|---|---|---|');
+  DIMS.forEach((d,i)=>L.push(`| ${d.name} | ${state.scores[i]}/5 | ${d.base}/5 | ${state.scores[i]-d.base>0?'+':''}${(state.scores[i]-d.base).toFixed(1)} |`));
+  L.push('',`综合就绪度：**${totalScore()}/100**（${level()}）`,'','最该补的三块：'+g.map(x=>`${x.name}（差 ${x.gap} 分）`).join('、'),'');
+  L.push('## 二、目标赛道','',`- **${t.name}**（${t.org}），当前匹配度 **${matchPct(t)}%**`,`- 干什么：${t.desc}`,`- 硬要求：${t.req}`,`- 薪酬口径：${t.pay}`,`- 代价与风险：${t.risk}`,'','全部赛道匹配度：'+TRACKS.map(x=>`${x.name} ${matchPct(x)}%`).join(' / '),'');
+  L.push('## 三、90 天行动计划','');
+  phases.forEach((p,pi)=>{L.push(`### ${p.w} · ${p.s}`,'');p.items.forEach((it,ii)=>L.push(`- [${state.done[pi+'-'+ii]?'x':' '}] ${it.d>=0?'['+DIMS[it.d].name+'] ':''}${it.txt}`));L.push('')});
+  L.push('## 四、简历改写要点','','1. 删掉所有「精通 / 熟悉 / 了解」，改成结果句式：动词 + 对象 + 量化结果 + 环境约束。','2. 每个项目必写三件事：客户约束是什么、我做了什么取舍、上线后哪个指标变了。','3. 针对目标赛道 JD 的高频词调整项目排序，别用一份简历海投五条赛道。','4. 一条「把客户处理时长降了 31%」的量化结果，胜过任何大模型认证。','');
+  L.push('## 五、市场情报摘要','','- 美国 FDE 全市场中位 Base ~$210K / TC ~$238K；前沿实验室 TC $350K–$725K+，Palantir FDSE 中位 ~$215K。','- 国内公开招聘：政企私有化 18–30K/月，推理部署与调优 30–50K/月，驻场交付 5–20K/月。','- 需求信号：一年内 Anthropic GTM 类岗位占比 17%→31%，OpenAI 18%→28%。','- 同一 title 价差达 3 倍，主因是离模型的距离与股权结构，不是工作难度。','');
+  L.push('---','','数据来源：Hire Overseas / fde.directory / Landed.jobs / Perspective AI 2026 薪酬报告；智联招聘、职坐标、浙江省公共就业服务平台、中国中小企业服务网 FDE 岗位 JD；CodeFarm FDE Guide。检索于 2026-11-13。');
+  return L.join('\n');
+}
+function downloadMd(){
+  const blob=new Blob(['\ufeff'+buildMd()],{type:'text/markdown;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='FDE就业作战方案_'+new Date().toISOString().slice(0,10)+'.md';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('已导出 Markdown 作战方案');
+}
+function copy(s){
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(s).catch(()=>fallbackCopy(s))}
+  else fallbackCopy(s);
+}
+function fallbackCopy(s){const ta=document.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta)}
+
+/* ---------- 情报页 ---------- */
+function renderIntel(){
+  const kws=[['Python / 后端',5],['RAG 全链路',5],['Agent 编排 / LangGraph',5],['Docker / K8s / Linux',5],['私有化部署与集成',5],['业务拆解 / 需求调研',5],['向量库 / 混合检索',4],['客户沟通 / 培训',4],['推理框架 vLLM/SGLang',3],['评估集 / 幻觉控制',3],['MCP / Tool Calling',3],['数据合规 / 可观测性',3]];
+  document.getElementById('kwList').innerHTML=kws.map(([k,v])=>`<div class="kw"><div class="n">${k}</div><div class="bar"><i style="width:${v/5*100}%"></i></div><div class="c">${v}</div></div>`).join('');
+  const groups=[
+    ['前沿实验室',['OpenAI（Model Deployment for Business）','Anthropic（Applied AI / FDE）','Google Cloud','Cohere / Mistral（企业与受监管行业）']],
+    ['平台与数据',['Palantir（FDSE，发源地）','Databricks / Snowflake','Salesforce / GitLab / Intercom','Scale AI（政府与大企业项目）']],
+    ['垂直 AI',['Harvey（法律）','Sierra（客服）','Glean（企业搜索）','Cresta / DevRev / Ramp']],
+    ['国内（政企与私有化为主）',['大模型厂商政企交付线','ICT / 系统集成商的 AI 交付团队','央国企数字化子公司','行业软件商（ERP / 医疗 / 供应链）AI 落地岗']]
+  ];
+  document.getElementById('hiringBox').innerHTML=groups.map(([t,arr])=>`
+    <div style="margin-bottom:15px"><div style="font-size:12.5px;font-weight:650;color:var(--cy);margin-bottom:7px">${t}</div>
+    <div style="font-size:12.2px;color:var(--txt2);line-height:1.9">${arr.map(x=>'· '+x).join('<br>')}</div></div>`).join('');
+}
+
+/* ---------- 对话引擎 ---------- */
+const KB = [
+{id:'what', kw:['是什么','什么是','定义','fde 是','介绍','区别','和swe','跟swe','和售前','解决方案架构师','实施顾问','不同','干嘛','做什么','岗位认知'], title:'FDE 到底是什么，和 SWE / 售前 / 实施顾问差在哪',
+ a:`<p><strong>FDE（Forward Deployed Engineer，前沿部署工程师）</strong>：把工程能力直接部署到客户现场，在需求模糊、环境受限、数据脏乱的条件下，<span class="hl">用代码交付确定性结果</span>，并把一线的模式沉淀回产品。岗位发源地是 Palantir 的 FDSE，2026 年被 AI 公司大规模复用。</p>
+ <table><tr><th>角色</th><th>交付物</th><th>关键差别</th></tr>
+ <tr><td>软件工程师 SWE</td><td>产品功能 / 系统</td><td>需求已被产品定义，客户不在场</td></tr>
+ <tr><td>解决方案架构师 SA</td><td>方案与架构图</td><td>通常不负责把代码写上线</td></tr>
+ <tr><td>实施顾问 / 交付</td><td>按蓝图配置上线</td><td>照既定方案执行，FDE 要自己定义方案</td></tr>
+ <tr><td><b>FDE</b></td><td><b>跑在客户环境里的生产系统</b></td><td><b>既是需求定义者，也是写代码的人，还是验收责任人</b></td></tr></table>
+ <p>一句话判断：如果一份工作要求你「在没人对齐过需求的情况下，一周内给客户跑出一个能用的东西」，那基本就是 FDE。</p>`,
+ f:['2026 为什么突然这么缺 FDE？','国内和美国的 FDE 是一种岗位吗？','面试到底考什么？']},
+{id:'why', kw:['为什么','需求','趋势','前景','增长','缺人','缺口','市场','2026','占比','会不会','泡沫'], title:'为什么 2026 年这个岗位突然爆发',
+ a:`<p>因为模型能力与企业实际用起来之间，隔着一个巨大的「最后一公里」。模型厂商卖不出「API 调用量」，客户买的是<span class="hl">业务流程里某个指标变好了</span>。这中间需要有人既懂模型边界、又懂客户系统、还能现场改代码——供给极薄。</p>
+ <ul><li>一年内 <strong>Anthropic 的 GTM 类岗位占比 17% → 31%</strong>，<strong>OpenAI 18% → 28%</strong>（Landed.jobs 2026 索引）。</li>
+ <li>FDE 被称为 2026 年增长最快的工程头衔；全市场 512 个 AI-native 在招岗位中位 posted pay 约 $200K。</li>
+ <li>企业侧卡点不是模型，是脏数据、内网隔离、遗留系统、合规留痕、评估与验收——这些只能在现场解决。</li></ul>
+ <div class="quote">冷静一点看：岗位爆发里也混着「把实施顾问换个名字」的招聘。判断真 FDE 看三条——有没有代码所有权、有没有方案定义权、有没有把现场洞察反哺产品的通道。三条都没有，就是外包换个 title。</div>`,
+ f:['哪些公司在招？','薪资到底什么水平？','这个岗位有什么坑？']},
+{id:'salary', kw:['薪资','薪酬','工资','多少钱','待遇','package','总包','谈薪','报价','美元','base','年薪','月薪'], title:'2026 薪酬分层与谈薪要点',
+ a:`<p><strong>美国市场（USD/年）</strong>：全市场中位 Base ~$210K、TC ~$238K。分层极大——Palantir FDSE Base $135K–$200K（NY 岗）、TC 中位 ~$215K；OpenAI FDE Base $185K–$300K、TC $350K–$550K；Anthropic Staff FDE 岗位标 $280K–$320K，含股权的主力区间 $665K–$750K。按级别：Entry ~$144K / Mid ~$175K / Senior ~$216K / Staff ~$240K（posted pay）。</p>
+ <p><strong>国内（CNY/月）</strong>：政企私有化交付 18–30K（北京·海淀，3–5 年）；推理部署与调优 30–50K（北京）；智能体驻场交付 5–20K（嘉兴）。</p>
+ <div class="quote">同一个 title 有 3 倍价差，差异几乎全在股权（前沿实验室股权占 TC 60–70%）。别拿 Palantir 的现金去比实验室的总包，那是两样东西。</div>
+ <p><strong>谈薪时真正有用的三张牌</strong>：① 一个量化的客户结果（「把处理时长降了 31%」）；② 完整上线闭环证据（调研→上线→运营）；③ 你被雇来承担的是<span class="hl">贴近收入的结果</span>，不是工单——按这个定位锚定，别按交付工程师的带宽谈。FDE 薪酬标准化程度低于 SWE，band 很宽，主管裁量空间大。</p>`,
+ f:['哪些公司在招？','怎么把简历写出证据？','前沿实验室要什么条件？']},
+{id:'cnus', kw:['国内','中国','美国','中美','区别','差异','不一样','海外','出海','政企','私有化','国企'], title:'中美 FDE：同名不同物种',
+ a:`<p>这是求职时最容易踩的错位。<strong>美国 FDE</strong> 偏「嵌入战略客户 → 界定范围 → 验证 → 交付 → 反哺产品」，考察 ambiguous brief、技术 trade-off 的商务表达、产品判断力。<strong>国内主流 FDE 岗</strong>偏「大模型私有化交付」：内网隔离、容器化部署、vLLM/SGLang 推理调优、RAG/Agent 落地、与 ERP/CRM/OA 集成、投标与验收文档、驻场与培训。</p>
+ <table><tr><th></th><th>美国 / 前沿实验室</th><th>国内 / 政企私有化</th></tr>
+ <tr><td>核心动作</td><td>定义问题 + 产品反哺</td><td>部署调优 + 系统集成 + 验收</td></tr>
+ <tr><td>高频词</td><td>scoping、eval harness、failure modes、trade-off</td><td>私有化、K8s、量化、TTFT、混合检索、等保合规</td></tr>
+ <tr><td>现场比例</td><td>中低，偏远程 + 关键节点驻场</td><td>高，部分岗位明确约 50% 现场 / 接受出差</td></tr>
+ <tr><td>面试信号</td><td>模糊 brief + 与客户角色扮演</td><td>技术深挖 + 项目闭环复盘 + 排障场景</td></tr></table>
+ <p>用 FDE Handbook 那套「产品反哺」叙事去投国内政企岗，会显得不落地；只讲 Docker/K8s 也进不了实验室。<span class="hl">先选物种，再写简历。</span></p>`,
+ f:['国内岗位要求哪些硬技能？','咨询背景转 FDE 有优势吗？','五条赛道哪条适合我？']},
+{id:'skills', kw:['技能','能力','技术栈','学什么','硬技能','要求','langchain','rag','docker','python','vllm','mcp','向量','需要会','准备','入门'], title:'2026 真实 JD 里的硬技能清单',
+ a:`<p>把 5 份国内 FDE JD 与海外指南叠起来看，硬技能收敛得很快：</p>
+ <ul><li><strong>工程底座</strong>：Python（或 Java/Go）、FastAPI、SQL、API 集成（鉴权 / 重试 / 幂等）、Linux。</li>
+ <li><strong>LLM 应用</strong>：RAG 全链路（解析→切片→Embedding→混合检索→Rerank→引用回溯）、LangChain / LangGraph / MCP、Tool Calling、HITL 人在回路、Prompt 与评估集、幻觉控制。</li>
+ <li><strong>部署与推理</strong>：Docker / K8s、私有化与内网环境、Milvus / Qdrant 等向量库；进阶是 vLLM / SGLang / TensorRT-LLM、FP8/INT4 量化、KV Cache、连续批处理、TTFT 与吞吐调优。</li>
+ <li><strong>业务与现场</strong>：需求调研、流程拆解、方案/部署手册/测试报告、数据合规与审计留痕、培训赋能、约 50% 现场工作。</li></ul>
+ <p><strong>真正拉开差距的软技能</strong>（海外 FDE 面试的核心）：抗模糊（给你一句含糊的客户诉求，看你怎么拆）、把技术取舍讲给非技术人、在 tight timeline 下交付能活下来的系统、几天内在陌生领域变得有用、没有经理在场时的所有权意识。</p>
+ <div class="quote">一个常被忽略的分层原则：<strong>确定性判定用代码，生成式输出用 LLM</strong>。能不能讲清这条边界，是国内高质量 JD 里反复出现的门槛题。</div>`,
+ f:['面试怎么考？','90 天怎么补短板？','证书有用吗？']},
+{id:'interview', kw:['面试','考什么','面经','笔试题','case','题目','轮次','准备面试','模拟','brief'], title:'FDE 面试的四类考题',
+ a:`<p>FDE 面试不像 SWE 那样刷算法，它复制的是工作现场：</p>
+ <ol><li><strong>模糊 brief（签名轮）</strong>：给一句含糊的客户诉求（「我们想用 AI 提升客服效率」），看你如何在 30 分钟内提问、界定范围、定验收指标。重点不是答案，是<strong>你先问什么、如何拒绝不合理需求、怎么处理脏数据</strong>。</li>
+ <li><strong>技术 round-trip</strong>：现场给一个残缺系统 / 一份脏数据，让你定位并跑通；国内岗还会深挖 RAG 召回差、推理延迟、内网部署踩坑。</li>
+ <li><strong>商务翻译</strong>：向「非技术的业务负责人」解释一个 trade-off（例如为什么不上更大模型、为什么要加人工确认节点）。这是最被低估、也最难装的一轮。</li>
+ <li><strong>闭环复盘</strong>：讲一个你从调研做到上线运营的项目，追问指标、失败、干系人冲突。没有完整闭环项目，是多数转型者卡住的地方。</li></ol>
+ <p>准备法：找 3 位非技术朋友，用 5 分钟讲清一个技术取舍并录音回听；再把过往项目写成「约束 / 取舍 / 指标」三段式，反复练到 3 分钟能讲完。</p>`,
+ f:['简历怎么写？','我有 SAP 供应链背景怎么转？','常见坑有哪些？']},
+{id:'resume', kw:['简历','cv','作品集','包装','项目怎么写','自我介绍','求职信','证据','github','证书'], title:'简历：按证据招人，不按证书招人',
+ a:`<p>FDE 是极少数「作品集 > 学历 > 证书」的工程岗。招聘方要的是<span class="hl">部署过的痕迹</span>，不是课程清单。</p>
+ <p><strong>改写公式</strong>：动词 + 对象 + 量化结果 + 环境约束。</p>
+ <div class="quote">✗ 精通 LangChain，熟悉 RAG 与 Agent 开发，负责知识库项目。<br>✓ 在某政企内网隔离环境下，用 LangGraph 搭了带人工确认节点的工单 Agent，对接 OA 与 3 套存量接口；把一线检索准确率从 62% 提到 89%，上线后月均处理 1.2 万单，人工复核占比降到 11%。</div>
+ <p><strong>四件事必须做</strong>：① 删掉所有「精通 / 熟悉 / 了解」；② 每个项目写清客户约束（内网、合规、遗留系统、数据脏）；③ 写明上线后谁在用、哪个指标变了；④ 按目标赛道 JD 的高频词重排项目顺序，别一份简历海投五条赛道。</p>
+ <p>证书（大模型 / 云计算 / PMP）在国内 JD 里多写的是「优先」而非「硬性」，作用有限。真正加分的是：开源项目、技术博客、<strong>已上线的生产级 LLM 产品</strong>、可查的 commit 与压测报告。</p>`,
+ f:['技能清单再看一遍','谈薪怎么谈？','90 天路线图怎么排？']},
+{id:'sap', kw:['sap','供应链','咨询','埃森哲','erp','转型','转行','背景','顾问','项目经理','40岁','中年','非科班','传统行业','实施'], title:'SAP / 供应链 / 咨询背景转 FDE：优势与陷阱',
+ a:`<p>这是<span class="hl">起点最被低估的一类背景</span>。FDE 稀缺的从来不是会写 Python 的人，是「能坐在客户对面把业务流程拆明白，还能自己把代码写上线」的人。你已经有前半段，而且是有 20 年现场经验的前半段。</p>
+ <p><strong>别浪费的三项资产</strong>：</p>
+ <ul><li><strong>业务抽象与流程建模</strong>：国内高质量 JD 把「能与决策层、业务、IT、合规、一线员工都聊明白」写成门槛能力，这条咨询顾问天然满分。</li>
+ <li><strong>存量系统语义</strong>：ERP / CRM / OA / 主数据 / 指标口径 / 数据血缘——恰是国内私有化交付最耗人的部分，也是纯 AI 背景的人最缺的。</li>
+ <li><strong>干系人与验收管理</strong>：方案、投标、测试报告、实施文档、验收推进，这些在 JD 里逐条列着。</li></ul>
+ <p><strong>必须补的三项</strong>：① 手写生产代码的近期证据（RAG 全链路 + Agent 编排，一个端到端可演示项目）；② 部署与推理（Docker/K8s、vLLM、压测）；③ 评估集与模型失败案例的工程化处理。</p>
+ <div class="quote"><strong>最大的陷阱不是技术，是身份惯性。</strong>咨询背景容易滑回「我写方案、别人实现」，那就变成 SA / 项目经理，不是 FDE。简历与面试里必须反复证明：方案是我定的，代码也是我写的，上线出问题时是我在现场排的。<br><br>路径建议：优先打「咨询 / 系统集成」与「垂直行业 AI（供应链）」两条赛道，用领域壁垒换技术补齐的时间；积累 1 个完整上线闭环后，再横跳 AI 原生公司。</div>`,
+ f:['五条赛道哪条适合我？','90 天怎么补技术短板？','国内岗位和美国岗位差在哪？']},
+{id:'track', kw:['赛道','方向','选哪','哪家','适合我','匹配','路径','选择','投哪','公司类型','定位'], title:'五条赛道怎么选',
+ a:`<p>按「离模型的距离」排，价差也大致按这个顺序：</p>
+ <table><tr><th>赛道</th><th>代表</th><th>最看重</th></tr>
+ <tr><td>前沿实验室</td><td>OpenAI / Anthropic</td><td>LLM 深度 + 全栈 + 英文 + 产品判断</td></tr>
+ <tr><td>AI 原生创业</td><td>Sierra / Glean / Harvey</td><td>快速原型 + 一人扛多客户</td></tr>
+ <tr><td>政企私有化</td><td>国内大模型厂商 / 集成商</td><td>部署调优 + 系统集成 + 驻场</td></tr>
+ <tr><td>咨询与 SI</td><td>埃森哲 / SAP / 四大</td><td>业务拆解 + 干系人 + 领域纵深</td></tr>
+ <tr><td>垂直行业 AI</td><td>医疗 / 金融 / 供应链</td><td>领域知识 + 人机边界 + 合规</td></tr></table>
+ <p>选法很直接：<strong>用你最强的维度去换入场券，用 90 天补最卡初筛的短板</strong>。别一上来挑薪酬最高的赛道——那个 3 倍价差主要来自私募股权，你换来的是估值波动和极高的面试门槛，不是更有趣的工作。</p>
+ <p>去「赛道匹配」页拖动能力滑块，会实时算出五条赛道的匹配度、主要缺口与建议动作。</p>`,
+ f:['薪资再看一下','哪些公司在招','咨询背景怎么转？']},
+{id:'hiring', kw:['哪些公司','在招','雇主','招聘','公司','名单','openai','anthropic','palantir','databricks','岗位哪里找'], title:'2026 谁在招 FDE',
+ a:`<p><strong>美国 / 全球</strong>：OpenAI（Model Deployment for Business）、Anthropic（Applied AI 轨，功能上就是 FDE）、Google Cloud、Palantir（FDSE，最大单一雇主，配 Deployment Strategist）、Databricks / Snowflake、Scale AI（政府与大企业）、Cohere / Mistral（受监管行业）、Harvey（法律）、Sierra（客服）、Glean（企业搜索）、Ramp / Cresta / DevRev。</p>
+ <p><strong>国内</strong>：岗位名称更杂，除「FDE / 前沿部署工程师」外，还要搜「大模型交付工程师」「AI 应用工程师（政企）」「AI 解决方案架构师」「智能体交付」「私有化部署工程师」。主要集中在大模型厂商政企线、ICT 与系统集成商、央国企数字化子公司、行业软件商（ERP / 医疗 / 供应链）。</p>
+ <div class="quote">注意 title 漂移：Anthropic 的 Applied AI Engineer、OpenAI 的 FDE、Salesforce 的 AI Solutions Architect、以及 AI Success Engineer，被 epoch.ai 归为同一个企业 AI GTM 职能族。只搜「FDE」会漏掉一半岗位。</div>`,
+ f:['中美岗位有什么差别？','薪资水平？','简历怎么针对不同公司改？']},
+{id:'pitfall', kw:['坑','风险','缺点','避雷','加班','出差','驻场','oncall','不要去','代价','劝退','外包','title'], title:'这个岗位不那么好看的一面',
+ a:`<p>先说清楚，省得入职三个月后悔：</p>
+ <ul><li><strong>差旅与驻场</strong>：国内部分岗位明确约 50% 现场、接受短期出差；海外岗在上线期接近 on-call 强度。</li>
+ <li><strong>scope 不稳</strong>：客户需求会变、数据会脏、环境会有限制，你经常是现场最资深的技术人，没人替你兜底。</li>
+ <li><strong>被压成实施外包</strong>：如果 JD 里只有「部署、配置、文档、验收」，没有方案定义权、没有代码所有权、没有产品反哺通道，那不是 FDE，是换名字的实施。</li>
+ <li><strong>薪酬结构风险</strong>：前沿实验室 60–70% 是未上市股权，估值 6–9 个月重估一次，$550K 的 offer 半年后可能明显缩水；Palantir / Google Cloud 的公开股票 RSU 数学更干净。</li>
+ <li><strong>成长曲线的两面</strong>：领域跨度大、成长快，但也容易「什么都会一点、没有一条深到能立住」——建议始终保留一条可复利的主线（比如供应链 + AI，或推理调优）。</li></ul>
+ <div class="quote">面试时反过来问三句就能验真：这个岗位的交付物里代码占多少？现场洞察怎么回到产品路线图？过去半年有几个 FDE 的改动被合并进主干？</div>`,
+ f:['到底值不值得转？','薪资怎么谈？','面试考什么？']},
+{id:'90days', kw:['90天','90 天','三个月','计划','路线','怎么开始','学习路径','从零','多久','时间','补短板'], title:'90 天补齐路径',
+ a:`<p>不要按「先学完再投」排，按<span class="hl">边造证据边补短板</span>排：</p>
+ <ol><li><strong>第 1–2 周｜打地基</strong>：把最硬的一块短板补到能用——通常是一个 FastAPI + 前端的端到端项目，或一条完整 RAG 链路。</li>
+ <li><strong>第 3–6 周｜造证据</strong>：30–50 条评估集 + 错误分析报告；一个带 HITL 人工确认节点的多步 Agent；所有项目写清「客户约束 / 我的取舍 / 上线指标」。</li>
+ <li><strong>第 7–10 周｜进现场</strong>：内网/无外网模拟部署一次，压测 TTFT 与并发，补齐链路追踪与用量看板；找非技术朋友练 trade-off 表达。</li>
+ <li><strong>第 11–12 周｜上战场</strong>：简历改成结果句式，按赛道投 8 家，做 3 轮 ambiguous brief 模拟面试，用 JD 关键词反向校准作品集排序。</li></ol>
+ <p>去「90 天路线图」页，会根据你自评的短板 Top3 与目标赛道自动生成 12 条可勾选任务，还能导出成 Markdown 作战方案。</p>`,
+ f:['技能清单','面试怎么准备','简历怎么写']},
+{id:'newgrad', kw:['应届','毕业生','校招','学生','实习','0经验','零经验','新人','new grad','能进吗'], title:'应届生能直接做 FDE 吗',
+ a:`<p>基本不能，别硬投。多数 FDE 岗位要求数年的技术、客户面对或咨询经验，因为核心能力（抗模糊、干系人沟通、现场所有权）很难靠课程获得。少数例外是 Palantir 的 FDSE / Infrastructure Engineer New Grad 岗（$135K–$145K）与国防 / 政府梯队的入门岗（$113K–$200K）。</p>
+ <p><strong>更现实的路径</strong>：先做 1–3 年后端 / 全栈 / 实施交付，期间刻意攒三样东西——① 端到端 ship 过的项目（含数据管道、后端、可用前端）；② 真实的模糊客户场景（外包项目、有外部「客户」的比赛、实习里直接面对非技术方）；③ 生产级 LLM 经验（检索 + 评估 + failure mode 处理，而不只是调 API）。</p>
+ <div class="quote">最被低估、也最难伪装的一项：把技术取舍讲给非技术人听。学生阶段就能练，而且比多刷两百道算法题对未来这个岗位更有用。</div>`,
+ f:['技能清单','90 天计划','哪些公司招新人？']},
+{id:'cert', kw:['证书','认证','pmp','考个','培训','课程','要不要考','学历','非科班'], title:'证书、学历与培训到底值不值',
+ a:`<p>国内 JD 里证书基本都写在「优先加分项」：AI 应用 / 大模型开发 / 云计算 / PMP，没有一条是硬性门槛。海外 2026 薪酬报告的结论更直白——<strong>「一个量化的客户结果，胜过任何认证」</strong>，真实的生产部署经历比证书更能抬 offer。</p>
+ <p>资源有限时，优先级建议：<span class="hl">一个可公开验证的上线项目 > 一份带指标的错误分析报告 > 开源贡献记录 > 技术博客 > 证书</span>。</p>
+ <p>但有一类「培训」值得投：不是考证，是<span class="hl">刻意练习 ambiguous brief 与技术表达</span>——找人扮演客户、录音回听、反复改 3 分钟项目叙述。这是面试里最装不出来的一轮。</p>`,
+ f:['简历怎么写','作品集要放什么？','面试怎么考']}
+];
+
+const QUICK=[
+ 'FDE 到底是什么？','SAP / 供应链咨询背景怎么转 FDE？','2026 薪资什么水平？','中美 FDE 差别在哪？',
+ '真实 JD 要哪些硬技能？','面试考什么？','简历怎么写才有证据？','这个岗位有什么坑？'
+];
+function renderQuick(){
+  document.getElementById('quickRow').innerHTML=QUICK.map(q=>`<button class="chip ghost" data-q="${q}">${q}</button>`).join('');
+  document.querySelectorAll('#quickRow .chip').forEach(b=>b.onclick=()=>ask(b.dataset.q));
+}
+function bubble(who,html){
+  const d=document.createElement('div');d.className='msg '+who;
+  d.innerHTML=`<div class="av">${who==='agent'?'F':'W'}</div><div class="bubble">${html}</div>`;
+  document.getElementById('chatScroll').appendChild(d);
+  document.getElementById('chatScroll').scrollTop=1e9;
+  return d;
+}
+function renderCtx(){
+  const g=gaps(),t=trackById(state.track);
+  document.getElementById('ctxBox').innerHTML=`
+    <div class="stat-row"><span>综合就绪度</span><b>${totalScore()} / 100</b></div>
+    <div class="stat-row"><span>判断</span><b style="font-size:11.5px">${level()}</b></div>
+    <div class="stat-row"><span>目标赛道</span><b style="font-size:11.5px">${t.name}</b></div>
+    <div class="stat-row"><span>匹配度</span><b>${matchPct(t)}%</b></div>
+    <div class="stat-row"><span>主要短板</span><b style="font-size:11.5px">${g[0].name} / ${g[1].name}</b></div>`;
+  document.getElementById('statA').textContent=state.assessed?'已自评':'未自评';
+  document.getElementById('statQ').textContent=state.qCount;
+  document.getElementById('statT').textContent=state.lastTopic;
+}
+/* 核心意图词：命中 +6 分，避免「2026 薪资」被泛词「2026」带跑到趋势主题 */
+const STRONG={
+  what:['是什么','什么是','定义','fde 是','介绍','区别'],
+  why:['为什么','趋势','前景','增长','缺人','占比','泡沫'],
+  salary:['薪资','薪酬','工资','多少钱','待遇','总包','谈薪','年薪','月薪','base','package','报价'],
+  cnus:['国内','中国','美国','中美','政企','私有化','差别','差异','不一样'],
+  skills:['技能','技术栈','硬技能','学什么','需要会','langchain','rag','docker','python','vllm','mcp','向量','准备'],
+  interview:['面试','面经','brief','考什么','轮次','笔试题','模拟'],
+  resume:['简历','作品集','cv','怎么写','包装','求职信','证据'],
+  sap:['sap','供应链','咨询','埃森哲','erp','转行','转型','顾问','非科班','中年','实施'],
+  track:['赛道','选哪','哪家','适合我','匹配','投哪','定位','路径','方向'],
+  hiring:['哪些公司','在招','雇主','招聘','名单','openai','anthropic','palantir','databricks','公司'],
+  pitfall:['坑','风险','缺点','避雷','加班','出差','驻场','劝退','外包','代价','title'],
+  '90days':['90天','三个月','路线','怎么开始','学习路径','补短板','从零','多久','时间'],
+  newgrad:['应届','毕业生','校招','实习','零经验','0经验','新人','new grad'],
+  cert:['证书','认证','pmp','培训','学历','要不要考','课程']
+};
+function norm(w){return w.toLowerCase().replace(/\s/g,'')}
+function answerFor(q){
+  const s=norm(q);
+  let best=null,bestScore=0,bestCore=0;
+  KB.forEach(k=>{
+    let score=0,core=0;
+    k.kw.forEach(w=>{if(s.includes(norm(w)))score+=(w.length>=4?2:1)});
+    (STRONG[k.id]||[]).forEach(w=>{if(s.includes(norm(w))){score+=6;core++}});
+    if(score>bestScore||(score===bestScore&&core>bestCore)){bestScore=score;bestCore=core;best=k}
+  });
+  if(!best||bestScore===0){
+    const topics=KB.slice(0,8).map(k=>`<button class="chip" data-q="${k.f[0]}">${k.f[0]} ↗</button>`).join('');
+    return {title:'这个问题我暂时没有可靠答案',html:`<p>本地引擎覆盖 14 个 FDE 求职主题，不联网、不硬编。你可以换个说法，或者从下面挑一个：</p><div class="follows">${topics}</div><p class="muted" style="margin-top:10px">接入 LLM 后可支持自由追问与实时岗位检索。</p>`,f:['FDE 到底是什么？','薪资什么水平？','90 天怎么准备？'],topic:'未命中'};
+  }
+  let extra='';
+  if(state.assessed && ['sap','track','90days','skills','interview'].includes(best.id)){
+    const t=trackById(state.track),g=gaps();
+    extra=`<p class="muted" style="margin-top:11px;padding-top:9px;border-top:1px dashed var(--line2)">↳ 结合你的画像：就绪度 ${totalScore()}/100，目标「${t.name}」匹配 ${matchPct(t)}%，当前最该补 ${g[0].name} 与 ${g[1].name}。</p>`;
+  }
+  return {html:`<h4>${best.title}</h4>${best.a}${extra}<div class="follows">${best.f.map(x=>`<button class="chip" data-q="${x}">${x} ↗</button>`).join('')}</div>`,f:best.f,topic:best.title.split(/[，,：:]/)[0].slice(0,8)};
+}
+function ask(q){
+  q=(q||'').trim();if(!q)return;
+  bubble('user',esc(q));
+  document.getElementById('chatInput').value='';
+  const t=bubble('agent','<span class="typing">● ● ● 分析中</span>');
+  setTimeout(()=>{
+    const r=answerFor(q);
+    t.querySelector('.bubble').innerHTML=r.html;
+    t.querySelectorAll('.chip').forEach(b=>b.onclick=()=>ask(b.dataset.q));
+    state.qCount++;state.lastTopic=r.topic;renderCtx();
+    document.getElementById('chatScroll').scrollTop=1e9;
+  },260);
+}
+document.getElementById('sendBtn').onclick=()=>ask(document.getElementById('chatInput').value);
+document.getElementById('chatInput').onkeydown=e=>{if(e.key==='Enter')ask(e.target.value)};
+
+/* ---------- 启动 ---------- */
+renderQuick();renderCtx();renderAssess();renderIntel();
+bubble('agent',`<h4>FDE 就业智能体 · 已就绪</h4>
+  <p>我是围绕 <span class="hl">Forward Deployed Engineer（前沿部署工程师）</span> 求职场景搭的本地智能体。数据取自 2026 年公开招聘信息与薪酬报告，覆盖岗位定义、中美差异、技能栈、薪资、面试、简历、转型路径。</p>
+  <p>先问一句实在的：<strong>你现在是什么背景、想投哪条赛道？</strong> 也可以直接点下面的问题。左侧「能力画像自评」填完，我的回答、赛道匹配和 90 天计划都会跟着变。</p>
+  <div class="follows">
+    <button class="chip" data-q="FDE 到底是什么？">FDE 到底是什么？ ↗</button>
+    <button class="chip" data-q="SAP / 供应链咨询背景怎么转 FDE？">咨询背景怎么转？ ↗</button>
+    <button class="chip" data-q="2026 薪资什么水平？">2026 薪资水平 ↗</button>
+  </div>`);
+document.querySelectorAll('#chatScroll .chip').forEach(b=>b.onclick=()=>ask(b.dataset.q));
+document.getElementById('chatInput').focus();
+</script>
+</body>
+</html>
